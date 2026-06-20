@@ -7,13 +7,14 @@ import json
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 from contextlib import asynccontextmanager
 import os
 
 from app.db.database import init_db, get_connection
 from app.ml.predictor import predict_risk, get_model_info
 from app.schemas import TriageRequest, TriageResponse, RecordOut, DashboardStats
+from app.pdf_report import generate_record_pdf
 
 _BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _TEMPLATE = os.path.join(_BASE, "app", "templates", "index.html")
@@ -123,6 +124,29 @@ def get_record(record_id: int):
     if not row:
         raise HTTPException(status_code=404, detail="Record not found")
     return _row_to_record(row)
+
+
+@app.get("/api/records/{record_id}/pdf")
+def get_record_pdf(record_id: int):
+    conn = get_connection()
+    try:
+        row = conn.execute("SELECT * FROM triage_records WHERE id=?", (record_id,)).fetchone()
+    finally:
+        conn.close()
+    if not row:
+        raise HTTPException(status_code=404, detail="Record not found")
+
+    record = _row_to_record(row).model_dump()
+    pdf_bytes = generate_record_pdf(record)
+
+    village_slug = (record["village"] or "patient").replace(" ", "_")
+    filename = f"GiriSwasth_{village_slug}_record{record_id}.pdf"
+
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @app.get("/api/dashboard", response_model=DashboardStats)

@@ -10,3 +10,4 @@ imbalanced-learn==0.14.2
 shap==0.51.0
 pytest==8.3.5
 httpx2==2.4.0
+reportlab==5.0.0

@@ -38,6 +38,15 @@
     .topbar-actions{margin-left:auto;display:flex;gap:7px}
     .tbtn{background:rgba(255,255,255,.15);border:none;color:#fff;padding:6px 11px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);white-space:nowrap;transition:background .15s}
     .tbtn:hover{background:rgba(255,255,255,.27)}
+    .tbtn.lang-active{background:#fff;color:var(--teal)}
+
+    /* impact strip */
+    .impact-strip{background:var(--teal-f);color:var(--teal);font-size:11.5px;font-weight:600;text-align:center;padding:7px 12px;flex-shrink:0;letter-spacing:.2px;animation:fadeIn .4s ease}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
+    /* whatsapp share */
+    .wa-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:11px;background:#25D366;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;font-family:var(--font);cursor:pointer;margin-bottom:10px;transition:filter .15s}
+    .wa-btn:hover{filter:brightness(.95)}
 
     /* scroll */
     .scroll{flex:1;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch}
@@ -182,7 +191,7 @@
       #screen-result{display:flex;flex-direction:column}
       .topbar{background:var(--teal)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
       .r-hero{-webkit-print-color-adjust:exact;print-color-adjust:exact;border-radius:0}
-      .bnav,.tbtn,.btn-s,.btn-p,.print-btn,.off-banner{display:none!important}
+      .bnav,.tbtn,.btn-s,.btn-p,.print-btn,.wa-btn,.impact-strip,.off-banner{display:none!important}
       .r-body{overflow:visible}
       .r-body > *{break-inside:avoid}
       .print-header{display:block!important}
@@ -206,76 +215,78 @@
   <div class="screen" id="screen-form">
     <div class="topbar">
       <div class="topbar-logo">🌿</div>
-      <div><div class="topbar-title">GiriSwasth</div><div class="topbar-sub">Maternal Health Triage · v5</div></div>
+      <div><div class="topbar-title">GiriSwasth</div><div class="topbar-sub" data-i18n="subtitle">Maternal Health Triage · v5</div></div>
       <div class="topbar-actions">
-        <button class="tbtn" onclick="loadDemo('high')">Demo ↗</button>
+        <button class="tbtn" id="lang-toggle" onclick="toggleLanguage()">हिं</button>
+        <button class="tbtn" onclick="loadDemo('high')" data-i18n="demoBtn">Demo ↗</button>
       </div>
     </div>
+    <div class="impact-strip" id="impact-strip" style="display:none"><span id="impact-text"></span></div>
     <div class="scroll">
       <div class="fsec">
-        <div class="fsec-label">Patient & Context</div>
+        <div class="fsec-label" data-i18n="secPatient">Patient & Context</div>
         <div class="frow">
-          <div class="field"><label>Village</label><input type="text" id="village" placeholder="e.g. Raipur" autocomplete="off"/></div>
-          <div class="field"><label>ASHA ID</label><input type="text" id="asha_id" placeholder="ASHA-01" autocomplete="off"/></div>
+          <div class="field"><label data-i18n="lblVillage">Village</label><input type="text" id="village" placeholder="e.g. Raipur" autocomplete="off"/></div>
+          <div class="field"><label data-i18n="lblAshaId">ASHA ID</label><input type="text" id="asha_id" placeholder="ASHA-01" autocomplete="off"/></div>
         </div>
         <div class="field" id="f-age">
-          <label>Age <span>(10–80 years)</span></label>
+          <label data-i18n="lblAge">Age <span>(10–80 years)</span></label>
           <input type="number" id="age" placeholder="e.g. 28" min="10" max="80" inputmode="numeric"/>
           <div class="err-msg">Enter age 10–80</div>
         </div>
       </div>
       <div class="fsec">
-        <div class="fsec-label">Blood Pressure</div>
+        <div class="fsec-label" data-i18n="secBP">Blood Pressure</div>
         <div class="frow">
           <div class="field" id="f-sbp">
-            <label>Systolic <span>(mmHg)</span></label>
+            <label data-i18n="lblSystolic">Systolic <span>(mmHg)</span></label>
             <input type="number" id="systolic_bp" placeholder="e.g. 120" min="60" max="200" inputmode="numeric"/>
             <div class="err-msg">60–200 mmHg</div>
           </div>
           <div class="field" id="f-dbp">
-            <label>Diastolic <span>(mmHg)</span></label>
+            <label data-i18n="lblDiastolic">Diastolic <span>(mmHg)</span></label>
             <input type="number" id="diastolic_bp" placeholder="e.g. 80" min="40" max="140" inputmode="numeric"/>
             <div class="err-msg">40–140 mmHg</div>
           </div>
         </div>
       </div>
       <div class="fsec">
-        <div class="fsec-label">Other Vitals</div>
+        <div class="fsec-label" data-i18n="secVitals">Other Vitals</div>
         <div class="field" id="f-bs">
-          <label>Blood Sugar <span>(mmol/L)</span></label>
+          <label data-i18n="lblBS">Blood Sugar <span>(mmol/L)</span></label>
           <input type="number" id="bs" placeholder="e.g. 7.5" min="4" max="25" step="0.1" inputmode="decimal"/>
-          <div class="hint">Note fasting/random in observations if known</div>
+          <div class="hint" data-i18n="hintBS">Note fasting/random in observations if known</div>
           <div class="err-msg">4.0–25.0 mmol/L</div>
         </div>
         <div class="frow">
           <div class="field" id="f-temp">
-            <label>Body Temp <span>(°F)</span></label>
+            <label data-i18n="lblTemp">Body Temp <span>(°F)</span></label>
             <input type="number" id="body_temp" placeholder="98.6" min="95" max="106" step="0.1" inputmode="decimal"/>
             <div class="err-msg">95–106 °F</div>
           </div>
           <div class="field" id="f-hr">
-            <label>Heart Rate <span>(bpm)</span></label>
+            <label data-i18n="lblHR">Heart Rate <span>(bpm)</span></label>
             <input type="number" id="heart_rate" placeholder="76" min="40" max="120" inputmode="numeric"/>
             <div class="err-msg">40–120 bpm</div>
           </div>
         </div>
       </div>
       <div class="fsec">
-        <div class="fsec-label">Observations</div>
+        <div class="fsec-label" data-i18n="secObs">Observations</div>
         <div class="field">
-          <label>Notes <span>(optional)</span></label>
+          <label data-i18n="lblNotes">Notes <span>(optional)</span></label>
           <textarea id="notes" rows="2" placeholder="Symptoms, fasting status, gestational age..." style="resize:none;font-size:15px"></textarea>
         </div>
       </div>
       <button class="btn-p" id="btn-submit" onclick="submitTriage()">
-        <span id="btn-text">Assess Risk</span>
+        <span id="btn-text" data-i18n="btnAssess">Assess Risk</span>
         <div class="spinner" id="spinner" style="display:none"></div>
       </button>
       <div style="height:18px"></div>
     </div>
     <div class="bnav">
-      <button class="ntab active" onclick="showScreen('form')"><span class="nicon">📋</span><span class="nlbl">TRIAGE</span></button>
-      <button class="ntab" onclick="showDashboard()"><span class="nicon">📊</span><span class="nlbl">DASHBOARD</span></button>
+      <button class="ntab active" onclick="showScreen('form')"><span class="nicon">📋</span><span class="nlbl" data-i18n="navTriage">TRIAGE</span></button>
+      <button class="ntab" onclick="showDashboard()"><span class="nicon">📊</span><span class="nlbl" data-i18n="navDash">DASHBOARD</span></button>
     </div>
   </div>
 
@@ -283,15 +294,15 @@
   <div class="screen hidden" id="screen-result">
     <div class="topbar">
       <div class="topbar-logo">🌿</div>
-      <div><div class="topbar-title">Risk Assessment</div><div class="topbar-sub" id="r-patient-lbl">Patient result</div></div>
+      <div><div class="topbar-title" data-i18n="resultTitle">Risk Assessment</div><div class="topbar-sub" id="r-patient-lbl">Patient result</div></div>
       <div class="topbar-actions">
-        <button class="tbtn" onclick="printResult()">🖨️</button>
-        <button class="tbtn" onclick="newTriage()">↩ New</button>
+        <button class="tbtn" onclick="downloadPDF()">⬇️ PDF</button>
+        <button class="tbtn" onclick="newTriage()" data-i18n="btnNew">↩ New</button>
       </div>
     </div>
     <div class="r-hero green" id="r-hero">
       <div class="r-icon" id="r-icon">✅</div>
-      <div class="r-lbl">Risk Level</div>
+      <div class="r-lbl" data-i18n="riskLevelLbl">Risk Level</div>
       <div class="r-level" id="r-level">LOW RISK</div>
       <div class="r-conf" id="r-conf">99% confidence</div>
     </div>
@@ -299,36 +310,37 @@
 
       <!-- NL explanation — the star -->
       <div class="explain-hero" id="explain-hero">
-        <div class="explain-hero-label">🧠 Why this result</div>
+        <div class="explain-hero-label" data-i18n="whyResult">🧠 Why this result</div>
         <div class="explain-hero-text" id="explain-text">Loading explanation…</div>
       </div>
 
       <div class="action-card green" id="action-card">
-        <div class="sec-lbl">Recommended Action</div>
+        <div class="sec-lbl" data-i18n="recAction">Recommended Action</div>
         <div class="action-text" id="action-text"></div>
       </div>
 
       <div class="flags-sec">
-        <div class="sec-lbl">Clinical Flags</div>
+        <div class="sec-lbl" data-i18n="clinFlags">Clinical Flags</div>
         <div id="flags-list"></div>
       </div>
 
       <div class="contrib-sec">
-        <div class="sec-lbl">Key Drivers (↑ raises risk · ↓ lowers risk)</div>
+        <div class="sec-lbl" data-i18n="keyDrivers">Key Drivers (↑ raises risk · ↓ lowers risk)</div>
         <div id="contrib-list"></div>
       </div>
 
       <div class="divider"></div>
 
       <div class="proba-sec">
-        <div class="sec-lbl">Model Confidence Breakdown</div>
-        <div class="proba-row"><div class="proba-name">Low risk</div><div class="proba-bw"><div class="proba-bar green" id="bar-low" style="width:0%"></div></div><div class="proba-pct" id="pct-low">0%</div></div>
-        <div class="proba-row"><div class="proba-name">Mid risk</div><div class="proba-bw"><div class="proba-bar amber" id="bar-mid" style="width:0%"></div></div><div class="proba-pct" id="pct-mid">0%</div></div>
-        <div class="proba-row"><div class="proba-name">High risk</div><div class="proba-bw"><div class="proba-bar red" id="bar-high" style="width:0%"></div></div><div class="proba-pct" id="pct-high">0%</div></div>
+        <div class="sec-lbl" data-i18n="confBreakdown">Model Confidence Breakdown</div>
+        <div class="proba-row"><div class="proba-name" data-i18n="lowRisk">Low risk</div><div class="proba-bw"><div class="proba-bar green" id="bar-low" style="width:0%"></div></div><div class="proba-pct" id="pct-low">0%</div></div>
+        <div class="proba-row"><div class="proba-name" data-i18n="midRisk">Mid risk</div><div class="proba-bw"><div class="proba-bar amber" id="bar-mid" style="width:0%"></div></div><div class="proba-pct" id="pct-mid">0%</div></div>
+        <div class="proba-row"><div class="proba-name" data-i18n="highRisk">High risk</div><div class="proba-bw"><div class="proba-bar red" id="bar-high" style="width:0%"></div></div><div class="proba-pct" id="pct-high">0%</div></div>
       </div>
 
-      <button class="print-btn" onclick="printResult()">🖨️ Print / Save as PDF</button>
-      <button class="btn-s" onclick="newTriage()" style="margin-bottom:18px">← Assess Another Patient</button>
+      <button class="wa-btn" onclick="shareWhatsApp()">📲 <span data-i18n="btnWhatsApp">Share Referral via WhatsApp</span></button>
+      <button class="print-btn" onclick="downloadPDF()">⬇️ <span data-i18n="btnPDF">Download PDF Report</span></button>
+      <button class="btn-s" onclick="newTriage()" style="margin-bottom:18px"><span data-i18n="btnAnother">← Assess Another Patient</span></button>
     </div>
   </div>
 
@@ -336,32 +348,32 @@
   <div class="screen hidden" id="screen-dashboard">
     <div class="topbar">
       <div class="topbar-logo">🌿</div>
-      <div><div class="topbar-title">Dashboard</div><div class="topbar-sub">All triage records</div></div>
+      <div><div class="topbar-title" data-i18n="dashTitle">Dashboard</div><div class="topbar-sub" data-i18n="dashSub">All triage records</div></div>
       <div class="topbar-actions"><button class="tbtn" onclick="loadDashboard()">↻</button></div>
     </div>
     <div class="scroll">
       <div class="stat-grid">
-        <div class="stat-card full"><div class="stat-num teal" id="s-total">—</div><div class="stat-desc">Total assessments</div></div>
-        <div class="stat-card"><div class="stat-num red"   id="s-high">—</div><div class="stat-desc">High risk</div></div>
-        <div class="stat-card"><div class="stat-num amber" id="s-mid">—</div><div class="stat-desc">Mid risk</div></div>
-        <div class="stat-card"><div class="stat-num green" id="s-low">—</div><div class="stat-desc">Low risk</div></div>
-        <div class="stat-card"><div class="stat-num red"   id="s-flagged">—</div><div class="stat-desc">Auto-flagged for referral</div></div>
+        <div class="stat-card full"><div class="stat-num teal" id="s-total">—</div><div class="stat-desc" data-i18n="statTotal">Total assessments</div></div>
+        <div class="stat-card"><div class="stat-num red"   id="s-high">—</div><div class="stat-desc" data-i18n="statHigh">High risk</div></div>
+        <div class="stat-card"><div class="stat-num amber" id="s-mid">—</div><div class="stat-desc" data-i18n="statMid">Mid risk</div></div>
+        <div class="stat-card"><div class="stat-num green" id="s-low">—</div><div class="stat-desc" data-i18n="statLow">Low risk</div></div>
+        <div class="stat-card"><div class="stat-num red"   id="s-flagged">—</div><div class="stat-desc" data-i18n="statFlagged">Auto-flagged for referral</div></div>
       </div>
 
       <div class="chart-wrap" id="chart-wrap" style="display:none">
-        <div class="chart-title">Risk Distribution — Last 10 Assessments</div>
+        <div class="chart-title" data-i18n="chartTitle">Risk Distribution — Last 10 Assessments</div>
         <canvas id="trend-chart"></canvas>
       </div>
 
-      <div class="rec-lbl">Recent Assessments</div>
+      <div class="rec-lbl" data-i18n="recentLbl">Recent Assessments</div>
       <div id="records-list">
-        <div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No assessments yet.<br/>Run a triage to see records.</div></div>
+        <div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text" data-i18n="emptyState">No assessments yet.<br/>Run a triage to see records.</div></div>
       </div>
       <div style="height:18px"></div>
     </div>
     <div class="bnav">
-      <button class="ntab" onclick="showScreen('form')"><span class="nicon">📋</span><span class="nlbl">TRIAGE</span></button>
-      <button class="ntab active" onclick="showDashboard()"><span class="nicon">📊</span><span class="nlbl">DASHBOARD</span></button>
+      <button class="ntab" onclick="showScreen('form')"><span class="nicon">📋</span><span class="nlbl" data-i18n="navTriage">TRIAGE</span></button>
+      <button class="ntab active" onclick="showDashboard()"><span class="nicon">📊</span><span class="nlbl" data-i18n="navDash">DASHBOARD</span></button>
     </div>
   </div>
 </div>
@@ -608,9 +620,115 @@ function setBar(k, v) {
   document.getElementById(`pct-${k}`).textContent = pct+'%';
 }
 
-// ── Print / PDF ───────────────────────────────────────────────
-function printResult() {
-  window.print();
+// ── PDF download ──────────────────────────────────────────────
+function downloadPDF() {
+  if (!_lastResult) return;
+  window.location.href = `${API}/api/records/${_lastResult.data.id}/pdf`;
+}
+
+// ── WhatsApp referral share ──────────────────────────────────
+function shareWhatsApp() {
+  if (!_lastResult) return;
+  const { data, payload } = _lastResult;
+  const lines = [
+    `*GiriSwasth Referral — ${data.risk_level.toUpperCase()}*`,
+    payload.village ? `Village: ${payload.village}` : null,
+    payload.asha_id ? `ASHA ID: ${payload.asha_id}` : null,
+    `Age: ${payload.age}  |  BP: ${payload.systolic_bp}/${payload.diastolic_bp} mmHg`,
+    `Blood Sugar: ${payload.bs} mmol/L  |  Temp: ${payload.body_temp}°F  |  HR: ${payload.heart_rate} bpm`,
+    `Confidence: ${Math.round(data.confidence*100)}%`,
+    ``,
+    `Action: ${data.action}`,
+    ``,
+    (data.flags||[]).length ? 'Flags:\n' + data.flags.map(f=>`• ${f}`).join('\n') : null,
+    payload.notes ? `\nNotes: ${payload.notes}` : null,
+    `\n— Sent from GiriSwasth ASHA triage app`,
+  ].filter(Boolean).join('\n');
+  window.open(`https://wa.me/?text=${encodeURIComponent(lines)}`, '_blank');
+}
+
+// ── Impact strip ──────────────────────────────────────────────
+async function loadImpactStrip() {
+  try {
+    const res = await fetch(`${API}/api/dashboard`);
+    if (!res.ok) return;
+    const d = await res.json();
+    if (!d.total) return; // nothing to show yet, keep it hidden
+    const dict = I18N[lang];
+    const assessWord = lang === 'en' ? (d.total === 1 ? 'assessment' : 'assessments') : '';
+    const t = dict.impactTemplate
+      .replace('{total}', d.total).replace('{flagged}', d.flagged).replace('{word}', assessWord);
+    document.getElementById('impact-text').textContent = t;
+    document.getElementById('impact-strip').style.display = 'block';
+  } catch(e) { /* offline on first load — silently skip */ }
+}
+
+// ── i18n ──────────────────────────────────────────────────────
+const I18N = {
+  en: {
+    subtitle: 'Maternal Health Triage · v5', demoBtn: 'Demo ↗',
+    secPatient: 'Patient & Context', lblVillage: 'Village', lblAshaId: 'ASHA ID',
+    lblAge: 'Age (10–80 years)', secBP: 'Blood Pressure',
+    lblSystolic: 'Systolic (mmHg)', lblDiastolic: 'Diastolic (mmHg)',
+    secVitals: 'Other Vitals', lblBS: 'Blood Sugar (mmol/L)',
+    hintBS: 'Note fasting/random in observations if known',
+    lblTemp: 'Body Temp (°F)', lblHR: 'Heart Rate (bpm)',
+    secObs: 'Observations', lblNotes: 'Notes (optional)',
+    btnAssess: 'Assess Risk', navTriage: 'TRIAGE', navDash: 'DASHBOARD',
+    resultTitle: 'Risk Assessment', btnNew: '↩ New', riskLevelLbl: 'Risk Level',
+    whyResult: '🧠 Why this result', recAction: 'Recommended Action',
+    clinFlags: 'Clinical Flags', keyDrivers: 'Key Drivers (↑ raises risk · ↓ lowers risk)',
+    confBreakdown: 'Model Confidence Breakdown', lowRisk: 'Low risk', midRisk: 'Mid risk',
+    highRisk: 'High risk', btnWhatsApp: 'Share Referral via WhatsApp',
+    btnPDF: 'Download PDF Report', btnAnother: '← Assess Another Patient',
+    dashTitle: 'Dashboard', dashSub: 'All triage records', statTotal: 'Total assessments',
+    statHigh: 'High risk', statMid: 'Mid risk', statLow: 'Low risk',
+    statFlagged: 'Auto-flagged for referral', chartTitle: 'Risk Distribution — Last 10 Assessments',
+    recentLbl: 'Recent Assessments', emptyState: 'No assessments yet.<br/>Run a triage to see records.',
+    impactTemplate: '🌿 {total} {word} so far · {flagged} flagged for referral',
+  },
+  hi: {
+    subtitle: 'मातृ स्वास्थ्य जांच · v5', demoBtn: 'डेमो ↗',
+    secPatient: 'रोगी और संदर्भ', lblVillage: 'गांव', lblAshaId: 'आशा आईडी',
+    lblAge: 'उम्र (10–80 वर्ष)', secBP: 'रक्तचाप',
+    lblSystolic: 'सिस्टोलिक (mmHg)', lblDiastolic: 'डायस्टोलिक (mmHg)',
+    secVitals: 'अन्य जांच', lblBS: 'ब्लड शुगर (mmol/L)',
+    hintBS: 'यदि ज्ञात हो तो उपवास/यादृच्छिक टिप्पणी में लिखें',
+    lblTemp: 'शरीर का तापमान (°F)', lblHR: 'हृदय गति (bpm)',
+    secObs: 'अवलोकन', lblNotes: 'टिप्पणी (वैकल्पिक)',
+    btnAssess: 'जोखिम जांचें', navTriage: 'जांच', navDash: 'डैशबोर्ड',
+    resultTitle: 'जोखिम मूल्यांकन', btnNew: '↩ नया', riskLevelLbl: 'जोखिम स्तर',
+    whyResult: '🧠 यह परिणाम क्यों', recAction: 'अनुशंसित कार्रवाई',
+    clinFlags: 'नैदानिक चेतावनी', keyDrivers: 'मुख्य कारक (↑ जोखिम बढ़ाता है · ↓ घटाता है)',
+    confBreakdown: 'मॉडल विश्वास विवरण', lowRisk: 'कम जोखिम', midRisk: 'मध्यम जोखिम',
+    highRisk: 'उच्च जोखिम', btnWhatsApp: 'व्हाट्सएप पर रेफरल भेजें',
+    btnPDF: 'PDF रिपोर्ट डाउनलोड करें', btnAnother: '← अगला रोगी जांचें',
+    dashTitle: 'डैशबोर्ड', dashSub: 'सभी जांच रिकॉर्ड', statTotal: 'कुल जांच',
+    statHigh: 'उच्च जोखिम', statMid: 'मध्यम जोखिम', statLow: 'कम जोखिम',
+    statFlagged: 'रेफरल हेतु चिह्नित', chartTitle: 'जोखिम वितरण — पिछली 10 जांच',
+    recentLbl: 'हाल की जांच', emptyState: 'अभी कोई जांच नहीं।<br/>रिकॉर्ड देखने के लिए जांच करें।',
+    impactTemplate: '🌿 अब तक {total} जांच · {flagged} रेफरल हेतु चिह्नित',
+  },
+};
+let lang = localStorage.getItem('giriswasth_lang') || 'en';
+
+function applyLanguage() {
+  const dict = I18N[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (dict[key] === undefined) return;
+    if (key === 'emptyState') el.innerHTML = dict[key];
+    else el.textContent = dict[key];
+  });
+  document.getElementById('lang-toggle').classList.toggle('lang-active', lang === 'hi');
+  document.getElementById('lang-toggle').textContent = lang === 'hi' ? 'EN' : 'हिं';
+  loadImpactStrip(); // re-render with translated template
+}
+
+function toggleLanguage() {
+  lang = lang === 'en' ? 'hi' : 'en';
+  localStorage.setItem('giriswasth_lang', lang);
+  applyLanguage();
 }
 
 // ── Dashboard ─────────────────────────────────────────────────
@@ -717,6 +835,8 @@ function showToast(msg) {
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && currentScreen === 'form') submitTriage();
 });
+
+applyLanguage(); // sets initial text + triggers first loadImpactStrip() — must run after I18N/lang are declared above
 </script>
 </body>
 </html>

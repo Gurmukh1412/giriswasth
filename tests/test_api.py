@@ -103,3 +103,27 @@ class TestDashboard:
         assert d["f1_weighted"] > 0.70
         assert len(d["feature_importances"]) == 6
         assert "training_notes" in d
+
+
+class TestPDFAndFilters:
+    def test_pdf_download(self, client):
+        r1 = client.post("/api/triage", json=LOW_RISK)
+        record_id = r1.json()["id"]
+        r2 = client.get(f"/api/records/{record_id}/pdf")
+        assert r2.status_code == 200
+        assert r2.headers["content-type"] == "application/pdf"
+        assert r2.content[:4] == b"%PDF"
+        assert "attachment" in r2.headers["content-disposition"]
+
+    def test_pdf_404_for_missing_record(self, client):
+        r = client.get("/api/records/999999/pdf")
+        assert r.status_code == 404
+
+    def test_flagged_only_filter(self, client):
+        client.post("/api/triage", json=HIGH_RISK)
+        client.post("/api/triage", json=LOW_RISK)
+        r = client.get("/api/records?flagged_only=true")
+        assert r.status_code == 200
+        records = r.json()
+        assert all(rec["flagged"] for rec in records)
+

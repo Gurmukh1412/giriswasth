@@ -24,9 +24,30 @@ India's **maternal mortality rate** remains among the highest in the world. In r
 
 ## Screenshots
 
-| Triage Form | High-Risk Result | Dashboard |
+| Triage Form (Impact Strip) | Hindi Mode | Result (Share + PDF) |
 |---|---|---|
-| ![Triage form](docs/screenshots/01_triage_form.png) | ![High-risk result](docs/screenshots/02_result_highrisk.png) | ![Dashboard](docs/screenshots/03_dashboard.png) |
+| ![Triage form](docs/screenshots/04_form_impact_strip.png) | ![Hindi mode](docs/screenshots/05_hindi.png) | ![Result with share buttons](docs/screenshots/06_result_share_buttons.png) |
+
+| High-Risk Result | Dashboard |
+|---|---|
+| ![High-risk result](docs/screenshots/02_result_highrisk.png) | ![Dashboard](docs/screenshots/03_dashboard.png) |
+
+---
+
+## Beyond the core triage flow
+
+- **Real PDF reports** — `GET /api/records/{id}/pdf` generates a branded, server-side PDF
+  (ReportLab) with the risk banner, vitals, recommended action, and clinical flags.
+  Auto-named (e.g. `GiriSwasth_Raipur_record14.pdf`) and downloads with one tap — no
+  reliance on the browser's inconsistent "Print to PDF" dialog.
+- **WhatsApp referral share** — one tap opens WhatsApp with a pre-filled, formatted
+  referral summary, ready to forward to a district health officer. Uses WhatsApp's
+  public `wa.me` click-to-chat link — no API key or business account required.
+- **Hindi toggle** — the हिं/EN button in the header switches all form labels, section
+  headers, button text, and dashboard copy between English and Hindi instantly.
+- **Impact strip** — the triage form shows a live count ("X assessments so far · Y
+  flagged for referral") pulled from the dashboard, so the app feels like it's already
+  in use rather than a fresh demo shell.
 
 ---
 
