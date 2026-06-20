@@ -2,6 +2,8 @@
 
 > Putting instant, explainable maternal risk assessment in every ASHA worker's pocket — no internet required.
 
+**🔴 Live Demo: [giriswasth.onrender.com](https://giriswasth.onrender.com)**
+
 India loses a mother every 15 minutes to preventable causes. In rural areas, ASHA (Accredited Social Health Activist) workers are often the only healthcare touchpoint a pregnant woman has — but they have no tool to identify who is in danger before a crisis strikes. GiriSwasth changes that: six vitals in, a clinically grounded risk level out, with a plain-language explanation an ASHA worker can act on immediately.
 
 ---
@@ -42,9 +44,9 @@ An ASHA worker opens the app, enters six vitals she already measures with her ba
 │  Service Worker → offline shell after first load           │
 │  Hindi / English toggle · WhatsApp share · PDF download    │
 └─────────────────────┬──────────────────────────────────────┘
-                      │  HTTP  (localhost:8000)
+                      │  HTTP
 ┌─────────────────────▼──────────────────────────────────────┐
-│                  FastAPI  (Python)                          │
+│           FastAPI on Render  (giriswasth.onrender.com)     │
 │                                                            │
 │  POST  /api/triage              → predict + persist        │
 │  GET   /api/records             → list (village / flagged) │
@@ -135,17 +137,7 @@ uvicorn app.main:app --reload
 #   http://127.0.0.1:8000/docs   →  Swagger API explorer
 ```
 
-Expected output from `train_model.py`:
-
-```
-Dataset: (900, 7)  |  Classes: {'low risk': 360, 'mid risk': 315, 'high risk': 225}
-After SMOTE: 864 samples
-Fitting 5 folds for each of 4 candidates ...
-Best params: {'C': 10, 'solver': 'lbfgs'}
-Test F1:  0.7842
-Accuracy: 0.7833
-Phase 5 training complete ✓
-```
+Or just visit the live deployment: **[giriswasth.onrender.com](https://giriswasth.onrender.com)**
 
 ---
 
@@ -155,7 +147,7 @@ Phase 5 training complete ✓
 pytest tests/ -v
 ```
 
-**15 tests, 15 passing:**
+**15 tests, 15 passing** — also runs automatically on every push via GitHub Actions CI.
 
 | Class | Tests |
 |---|---|
@@ -209,7 +201,7 @@ Submit a patient's vitals. Returns the risk prediction and saves the record to t
 }
 ```
 
-**Auto-flagging:** records are automatically flagged (`flagged=true`) when `urgency >= 3` (all high-risk) or `urgency == 2` with `confidence >= 0.75` (confident mid-risk).
+**Auto-flagging:** records are automatically flagged when `urgency >= 3` (all high-risk) or `urgency == 2` with `confidence >= 0.75` (confident mid-risk).
 
 ---
 
@@ -226,17 +218,9 @@ List triage records, newest first.
 
 ---
 
-### `GET /api/records/{id}`
-
-Retrieve a single triage record by ID. Returns 404 if not found.
-
----
-
 ### `GET /api/records/{id}/pdf`
 
-Stream a branded PDF triage report for the given record. Returns `application/pdf` with `Content-Disposition: attachment; filename=GiriSwasth_{village}_record{id}.pdf`.
-
-The PDF contains: risk level banner (colour-coded), model confidence, patient details grid, vitals grid, recommended action, clinical flags, ASHA worker notes, auto-flagged notice, and a timestamp footer.
+Stream a branded PDF triage report. Returns `application/pdf` with `Content-Disposition: attachment; filename=GiriSwasth_{village}_record{id}.pdf`.
 
 ---
 
@@ -251,15 +235,13 @@ Returns aggregate statistics and the 10 most recent records.
   "mid_risk": 1,
   "low_risk": 8,
   "flagged": 4,
-  "recent": [ "...array of RecordOut..." ]
+  "recent": ["..."]
 }
 ```
 
 ---
 
 ### `GET /api/model-info`
-
-Returns model metadata for transparency and debugging.
 
 ```json
 {
@@ -277,19 +259,19 @@ Returns model metadata for transparency and debugging.
 
 ## Demo Patients
 
-Use the **Demo ↗** button in the app, or POST to `/api/triage` directly:
+Use the **Demo ↗** button in the app, or try these on the live API at [giriswasth.onrender.com/docs](https://giriswasth.onrender.com/docs):
 
-**High Risk** (triggers red screen, WhatsApp button, auto-flags):
+**High Risk:**
 ```json
 {"age":55,"systolic_bp":155,"diastolic_bp":95,"bs":18.5,"body_temp":102.5,"heart_rate":88,"village":"Raipur","asha_id":"ASHA-01","notes":"Severe headache, vision blurred"}
 ```
 
-**Mid Risk** (triggers amber screen):
+**Mid Risk:**
 ```json
 {"age":35,"systolic_bp":130,"diastolic_bp":84,"bs":10.5,"body_temp":100.8,"heart_rate":82,"village":"Nandpur","asha_id":"ASHA-02"}
 ```
 
-**Low Risk** (triggers green screen, WhatsApp button hidden):
+**Low Risk:**
 ```json
 {"age":24,"systolic_bp":110,"diastolic_bp":70,"bs":6.8,"body_temp":98.4,"heart_rate":72,"village":"Deoli","asha_id":"ASHA-03"}
 ```
@@ -298,19 +280,19 @@ Use the **Demo ↗** button in the app, or POST to `/api/triage` directly:
 
 ## Key Design Decisions
 
-**SQLite over PostgreSQL** — zero configuration, single-file backup, ships with Python. An ASHA worker's supervisor can receive the entire database as an email attachment. Production migration is a one-line `DATABASE_URL` change.
+**SQLite over PostgreSQL** — zero configuration, single-file backup, ships with Python. Production migration is a one-line `DATABASE_URL` change.
 
-**Vanilla JS over React/Vue** — no build step, no node_modules, no bundler. The app loads from a single HTML file served by FastAPI. An ASHA worker with a 2G connection gets a functional app in one request.
+**PWA over native app** — no APK install, no Play Store, works on any Android browser. The service worker caches the shell so it loads offline after the first visit.
 
-**Noto Sans as the font** — designed by Google specifically for low-resolution screens. Includes full Devanagari coverage for Hindi, so the language toggle requires no additional font download.
+**Vanilla JS over React/Vue** — no build step, no node_modules. The app loads from a single HTML file. Works on 2G connections.
 
-**WhatsApp over SMS** — WhatsApp penetration in rural India is over 80% among ASHA workers. The `wa.me` click-to-chat link requires no API key, no business account, and no cost. The referral message is pre-formatted and ready to forward in one tap.
+**Noto Sans** — designed for low-resolution screens with full Devanagari coverage. The Hindi toggle requires no additional font download.
 
-**ReportLab for PDFs** — pure Python, no headless browser, no Chromium dependency. Generates a clean branded clinical record in < 50ms. The ASHA worker can save it, print it at a pharmacy printer, or attach it to the district health portal submission.
+**WhatsApp over SMS** — WhatsApp penetration among rural ASHA workers exceeds 80%. The `wa.me` link requires no API key, no business account, and no cost.
 
-**`n_jobs=1` in GridSearchCV** — the parallel worker default (`n_jobs=-1`) causes OpenBLAS memory allocation failures on low-RAM Windows laptops. Single-core search adds ~20 seconds to training time and eliminates the failure mode entirely.
+**ReportLab for PDFs** — pure Python, no headless browser. Generates a branded clinical record in < 50ms.
 
-**Service Worker with network-first for API calls** — the SW caches the app shell (offline-capable after first load) but always tries the network first for `/api/*` calls. This means the app degrades gracefully: form still loads, results still display, but the offline banner tells the worker that new records won't sync until connectivity returns.
+**`n_jobs=1` in GridSearchCV** — parallel workers cause OpenBLAS memory failures on low-RAM Windows laptops. Single-core adds ~20 seconds to training, eliminates the failure mode entirely.
 
 ---
 
@@ -318,42 +300,25 @@ Use the **Demo ↗** button in the app, or POST to `/api/triage` directly:
 
 ```
 giriswasth/
+├── .github/workflows/ci.yml      # GitHub Actions — pytest on every push
 ├── app/
-│   ├── data/
-│   │   └── maternal_health_risk.csv   # 900-row training dataset
-│   ├── db/
-│   │   └── database.py                # SQLite init, WAL mode, indexes
-│   ├── ml/
-│   │   └── predictor.py               # predict_risk(), NL explanation, contributions
-│   ├── static/
-│   │   ├── manifest.json              # PWA manifest
-│   │   ├── sw.js                      # Service worker
-│   │   ├── icon-192.png               # PWA icon
-│   │   └── icon-512.png
-│   ├── templates/
-│   │   └── index.html                 # Full SPA (splash, form, result, dashboard)
-│   ├── main.py                        # FastAPI app, all endpoints
-│   ├── pdf_report.py                  # ReportLab PDF generator
-│   └── schemas.py                     # Pydantic request/response models
-├── docs/
-│   └── screenshots/                   # 6 screenshots for README
-├── models/
-│   ├── model.pkl                      # Trained LR model
-│   ├── scaler.pkl                     # StandardScaler
-│   ├── label_encoder.pkl              # LabelEncoder (forced class order)
-│   ├── feature_importances.pkl        # Normalised coefficient importances
-│   └── metrics.json                   # F1, accuracy, confusion matrix
+│   ├── data/maternal_health_risk.csv
+│   ├── db/database.py             # SQLite init, WAL mode, 4 indexes
+│   ├── ml/predictor.py            # predict_risk(), NL explanation, contributions
+│   ├── static/                    # PWA manifest, service worker, icons
+│   ├── templates/index.html       # Full SPA (splash, form, result, dashboard)
+│   ├── main.py                    # FastAPI app, all endpoints
+│   ├── pdf_report.py              # ReportLab PDF generator
+│   └── schemas.py                 # Pydantic models
+├── docs/screenshots/              # 6 screenshots
+├── models/                        # Trained artifacts (pkl + metrics.json)
 ├── scripts/
-│   ├── train_model.py                 # Full training pipeline (SMOTE + GridSearch)
-│   ├── seed_demo.py                   # Seeds 13 realistic demo patients
-│   ├── fetch_real_dataset.py          # Downloads real Kaggle dataset
-│   └── explore_data.py                # EDA script
-├── tests/
-│   └── test_api.py                    # 15 pytest tests
-├── DEMO.md                            # Timed presentation script + judge Q&A
-├── README.md                          # This file
-├── SCOPE.md                           # Original scope lock document
-└── requirements.txt                   # All dependencies, pinned versions
+│   ├── train_model.py             # SMOTE + GridSearchCV pipeline
+│   ├── seed_demo.py               # Seeds 13 realistic demo patients
+│   └── fetch_real_dataset.py      # Downloads real Kaggle dataset
+├── tests/test_api.py              # 15 pytest tests
+├── DEMO.md                        # Timed presentation script + judge Q&A
+└── README.md
 ```
 
 ---
@@ -362,56 +327,37 @@ giriswasth/
 
 | Layer | Technology | Why |
 |---|---|---|
-| Backend | FastAPI 0.137 + Uvicorn | Async, auto-docs (Swagger), < 5ms overhead |
-| ML | scikit-learn 1.9 + imbalanced-learn | SMOTE, GridSearch, calibrated probabilities |
-| Database | SQLite 3 (WAL mode) | Zero-config, single-file, offline-first |
-| PDF | ReportLab 5 | Pure Python, no Chromium, < 50ms generation |
-| Frontend | Vanilla JS + CSS | No build step, one HTML file, loads on 2G |
-| Font | Noto Sans | Low-res optimised, full Devanagari for Hindi |
-| PWA | Service Worker + Web App Manifest | Installs on Android home screen, offline shell |
-| Tests | pytest 8.3 | 15 tests, clean fixture isolation with tmp DB |
-
----
-
-## Dataset
-
-The model is trained on the **UCI Maternal Health Risk dataset** — 900 patients collected from rural hospitals and community clinics. Six features: Age, Systolic BP, Diastolic BP, Blood Sugar, Body Temperature, Heart Rate. Three classes: low risk (360), mid risk (315), high risk (225).
-
-To use the real Kaggle dataset (recommended before submission):
-
-```bash
-python scripts/fetch_real_dataset.py
-# Follow the printed instructions to place the CSV
-python scripts/train_model.py
-# Retrains in ~30 seconds; nothing else in the pipeline changes
-```
-
-The column schema is identical — swapping the CSV requires no code changes anywhere.
+| Backend | FastAPI + Uvicorn | Async, auto Swagger docs |
+| ML | scikit-learn + imbalanced-learn | SMOTE, GridSearch |
+| Database | SQLite WAL mode | Zero-config, offline-first |
+| PDF | ReportLab | Pure Python, no Chromium |
+| Frontend | Vanilla JS + CSS | No build step, works on 2G |
+| Font | Noto Sans | Low-res + Devanagari |
+| PWA | Service Worker + Manifest | Offline shell, home screen install |
+| CI/CD | GitHub Actions | pytest on every push |
+| Hosting | Render (free tier) | Live at giriswasth.onrender.com |
+| Tests | pytest | 15 tests, isolated tmp DB |
 
 ---
 
 ## Scalability Roadmap
 
-The architecture is deliberately domain-agnostic. The same API, database schema, and frontend can support:
-
-- **More health domains** — anemia risk, hypertension monitoring, child malnutrition screening — by training a new model on a new dataset and updating `predictor.py`. The explainability layer, the PDF generator, and the dashboard are reusable as-is.
-- **More languages** — adding a new language to the Hindi/English toggle requires adding one dictionary object to the `STRINGS` map in `index.html`. No backend changes.
-- **Production deployment** — swap `giriswasth.db` for PostgreSQL with a `DATABASE_URL` environment variable. Containerise with Docker (single `Dockerfile`, no external services). Deploy to a district health server or a managed PaaS in < 1 hour.
-- **Sync when online** — the service worker's offline queue pattern (already scaffolded in `sw.js`) can be extended to buffer triage submissions locally and replay them when connectivity returns, making the app fully functional in zero-connectivity settings.
-- **Real-world pilot path** — partner with a district ASHA supervisor to validate predictions against recorded outcomes over 3–6 months, then retrain on the collected data. The training pipeline handles any CSV with the same column schema.
+- **More health domains** — anaemia, hypertension, child malnutrition — same API, new dataset, retrain in 30 seconds
+- **More languages** — one dictionary object added to `STRINGS` in `index.html`, no backend changes
+- **Production deployment** — swap SQLite for PostgreSQL via `DATABASE_URL` env var, containerise with Docker
+- **Real-world pilot** — partner with a district ASHA supervisor to validate predictions against outcomes, retrain on collected data
 
 ---
 
-## Security & Privacy Notes
+## Security & Privacy
 
-- All data stays on the device running the server. Nothing is sent to any external service.
-- The WhatsApp share button opens `wa.me` in the browser — no patient data touches WhatsApp's servers unless the ASHA worker explicitly taps Send.
-- The PDF contains patient vitals and risk level. Treat it as a medical document.
-- For production, add HTTPS (a free Let's Encrypt certificate works), HTTP Basic Auth on the API, and encrypted SQLite (SQLCipher) for the database.
+- All data stays on the Render server. Nothing sent to external services.
+- WhatsApp share opens `wa.me` in browser — no patient data touches WhatsApp unless the worker taps Send.
+- For production: add HTTPS (Render provides this automatically), HTTP Basic Auth on the API, encrypted SQLite.
 
 ---
 
 ## License
 
-Built for the GiriSwasth 48-hour hackathon.
+Built for the GiriSwasth — Bharat Academix CodeQuest 2026.
 Dataset: UCI Maternal Health Risk — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
