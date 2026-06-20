@@ -1,0 +1,44 @@
+{
+  "model_type": "LogisticRegression (C=10, SMOTE+GridSearch)",
+  "accuracy": 0.7833,
+  "f1_weighted": 0.7842,
+  "confusion_matrix": [
+    [
+      39,
+      0,
+      6
+    ],
+    [
+      1,
+      59,
+      12
+    ],
+    [
+      14,
+      6,
+      43
+    ]
+  ],
+  "labels": [
+    "high risk",
+    "low risk",
+    "mid risk"
+  ],
+  "feature_importances": {
+    "Age": 0.2694,
+    "SystolicBP": 0.292133,
+    "DiastolicBP": 0.01529,
+    "BS": 0.219136,
+    "BodyTemp": 0.118407,
+    "HeartRate": 0.085634
+  },
+  "features": [
+    "Age",
+    "SystolicBP",
+    "DiastolicBP",
+    "BS",
+    "BodyTemp",
+    "HeartRate"
+  ],
+  "training_notes": "SMOTE resampling \u00b7 GridSearchCV 5-fold (single-core) \u00b7 Best C=10"
+}

@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+  <meta name="theme-color" content="#0D4F4F"/>
+  <link rel="manifest" href="/static/manifest.json"/>
+  <title>GiriSwasth — Maternal Triage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;900&family=Noto+Sans+Mono:wght@500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --teal:#0D4F4F;--teal-l:#1A7070;--teal-f:#E8F4F4;
+      --cream:#F9F7F4;--slate:#2C3E50;--muted:#6B7E8F;--border:#D5DDE3;
+      --green:#27AE60;--green-bg:#EAF7EE;
+      --amber:#E67E22;--amber-bg:#FEF3E7;
+      --red:#C0392B;--red-bg:#FDECEA;
+      --white:#fff;--font:'Noto Sans',system-ui,sans-serif;--mono:'Noto Sans Mono',monospace;
+    }
+    html,body{height:100%;font-family:var(--font);background:var(--cream);color:var(--slate)}
+    #app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;background:var(--white);box-shadow:0 2px 24px rgba(13,79,79,.12);position:relative;overflow:hidden}
+
+    /* screens */
+    .screen{position:absolute;inset:0;display:flex;flex-direction:column;transition:transform .34s cubic-bezier(.4,0,.2,1),opacity .34s}
+    .screen.hidden{transform:translateX(100%);opacity:0;pointer-events:none}
+    .screen.slide-left{transform:translateX(-100%);opacity:0;pointer-events:none}
+
+    /* offline banner */
+    .off-banner{display:none;background:#7F1D1D;color:#fff;font-size:12px;font-weight:600;text-align:center;padding:7px 12px;flex-shrink:0;letter-spacing:.3px}
+    .off-banner.show{display:block}
+
+    /* topbar */
+    .topbar{background:var(--teal);color:#fff;padding:13px 16px 11px;display:flex;align-items:center;gap:11px;flex-shrink:0}
+    .topbar-logo{width:32px;height:32px;background:var(--teal-l);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+    .topbar-title{font-size:15px;font-weight:700;letter-spacing:-.3px}
+    .topbar-sub{font-size:10px;opacity:.7;margin-top:1px}
+    .topbar-actions{margin-left:auto;display:flex;gap:7px}
+    .tbtn{background:rgba(255,255,255,.15);border:none;color:#fff;padding:6px 11px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);white-space:nowrap;transition:background .15s}
+    .tbtn:hover{background:rgba(255,255,255,.27)}
+
+    /* scroll */
+    .scroll{flex:1;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch}
+    .scroll::-webkit-scrollbar{width:3px}
+    .scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+    /* form */
+    .fsec{margin-bottom:20px}
+    .fsec-label{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+    .field{margin-bottom:11px}
+    .field label{display:block;font-size:13px;font-weight:600;color:var(--slate);margin-bottom:4px}
+    .field label span{font-weight:400;color:var(--muted);font-size:11px;margin-left:3px}
+    .field input,.field textarea{width:100%;padding:11px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:16px;font-family:var(--font);background:var(--cream);color:var(--slate);outline:none;transition:border-color .2s;-webkit-appearance:none}
+    .field input:focus,.field textarea:focus{border-color:var(--teal);background:#fff}
+    .field .hint{font-size:11px;color:var(--muted);margin-top:3px}
+    .field .err-msg{font-size:11px;color:var(--red);margin-top:3px;display:none}
+    .field.has-error .err-msg{display:block}
+    .field.has-error input{border-color:var(--red)}
+    .frow{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+
+    .btn-p{width:100%;padding:14px;background:var(--teal);color:#fff;border:none;border-radius:11px;font-size:15px;font-weight:700;font-family:var(--font);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:background .2s,transform .1s}
+    .btn-p:hover{background:var(--teal-l)}
+    .btn-p:active{transform:scale(.98)}
+    .btn-p:disabled{opacity:.6;cursor:not-allowed}
+    .btn-s{width:100%;padding:12px;background:transparent;color:var(--teal);border:2px solid var(--teal);border-radius:11px;font-size:14px;font-weight:600;font-family:var(--font);cursor:pointer;transition:background .2s}
+    .btn-s:hover{background:var(--teal-f)}
+
+    /* result hero */
+    .r-hero{padding:28px 20px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:0 0 22px 22px;flex-shrink:0;transition:background .4s}
+    .r-hero.green{background:var(--green)}
+    .r-hero.amber{background:var(--amber)}
+    .r-hero.red{background:var(--red)}
+    .r-icon{font-size:44px;margin-bottom:7px}
+    .r-lbl{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.8);margin-bottom:3px}
+    .r-level{font-size:38px;font-weight:900;color:#fff;line-height:1;letter-spacing:-1px;text-shadow:0 2px 8px rgba(0,0,0,.15)}
+    .r-conf{font-size:12px;color:rgba(255,255,255,.85);margin-top:6px;font-weight:500}
+
+    .r-body{flex:1;overflow-y:auto;padding:16px}
+
+    /* NL explanation card - STAR OF THE SHOW */
+    .explain-hero{background:var(--slate);border-radius:13px;padding:15px 16px;margin-bottom:14px}
+    .explain-hero-label{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:6px}
+    .explain-hero-text{font-size:14px;color:#fff;line-height:1.55;font-weight:500}
+
+    /* action */
+    .action-card{background:var(--cream);border-radius:11px;padding:13px 15px;margin-bottom:14px;border-left:4px solid var(--teal)}
+    .action-card.red{border-left-color:var(--red)}
+    .action-card.amber{border-left-color:var(--amber)}
+    .action-card.green{border-left-color:var(--green)}
+    .sec-lbl{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+    .action-text{font-size:13px;font-weight:600;color:var(--slate);line-height:1.45}
+
+    /* flags */
+    .flags-sec{margin-bottom:14px}
+    .flag-item{display:flex;gap:8px;align-items:flex-start;padding:8px 11px;background:var(--cream);border-radius:8px;margin-bottom:5px}
+    .flag-dot{width:7px;height:7px;border-radius:50%;margin-top:5px;flex-shrink:0}
+    .flag-dot.red{background:var(--red)}
+    .flag-dot.amber{background:var(--amber)}
+    .flag-dot.green{background:var(--green)}
+    .flag-text{font-size:12px;color:var(--slate);line-height:1.45}
+
+    /* contributions */
+    .contrib-sec{margin-bottom:14px}
+    .contrib-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+    .contrib-name{font-size:12px;font-weight:600;color:var(--slate);width:78px;flex-shrink:0}
+    .contrib-bw{flex:1;height:9px;background:var(--border);border-radius:4px;overflow:hidden}
+    .contrib-bar{height:100%;border-radius:4px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+    .contrib-bar.up.red{background:var(--red)}
+    .contrib-bar.up.amber{background:var(--amber)}
+    .contrib-bar.up.green{background:var(--green)}
+    .contrib-bar.down{background:#b0bec5}
+    .contrib-dir{font-size:12px;flex-shrink:0;width:14px;text-align:center}
+
+    /* proba */
+    .proba-sec{margin-bottom:16px}
+    .proba-row{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+    .proba-name{font-size:11px;font-weight:600;color:var(--slate);width:62px;flex-shrink:0}
+    .proba-bw{flex:1;height:7px;background:var(--border);border-radius:3px;overflow:hidden}
+    .proba-bar{height:100%;border-radius:3px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+    .proba-bar.green{background:var(--green)}
+    .proba-bar.amber{background:var(--amber)}
+    .proba-bar.red{background:var(--red)}
+    .proba-pct{font-size:11px;font-family:var(--mono);font-weight:600;color:var(--muted);width:34px;text-align:right;flex-shrink:0}
+
+    .divider{height:1px;background:var(--border);margin:13px 0}
+
+    /* print card */
+    .print-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:11px;background:var(--teal-f);color:var(--teal);border:1.5px solid var(--teal);border-radius:10px;font-size:13px;font-weight:700;font-family:var(--font);cursor:pointer;margin-bottom:10px;transition:background .15s}
+    .print-btn:hover{background:#d0eaea}
+
+    /* dashboard */
+    .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px}
+    .stat-card{background:var(--cream);border-radius:11px;padding:13px}
+    .stat-card.full{grid-column:1/-1}
+    .stat-num{font-size:32px;font-weight:900;line-height:1;letter-spacing:-1px}
+    .stat-num.green{color:var(--green)}
+    .stat-num.amber{color:var(--amber)}
+    .stat-num.red{color:var(--red)}
+    .stat-num.teal{color:var(--teal)}
+    .stat-desc{font-size:11px;color:var(--muted);margin-top:3px;font-weight:500}
+
+    /* trend chart */
+    .chart-wrap{background:var(--cream);border-radius:11px;padding:13px;margin-bottom:14px}
+    .chart-title{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+    #trend-chart{width:100%;height:80px}
+
+    .rec-lbl{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+    .rec-row{display:flex;align-items:center;gap:9px;padding:10px 12px;background:var(--cream);border-radius:9px;margin-bottom:6px;cursor:pointer;transition:background .15s}
+    .rec-row:hover{background:#edf2f4}
+    .rec-badge{font-size:10px;font-weight:700;padding:3px 7px;border-radius:5px;text-transform:uppercase;letter-spacing:.4px;flex-shrink:0}
+    .rec-badge.green{background:var(--green-bg);color:var(--green)}
+    .rec-badge.amber{background:var(--amber-bg);color:var(--amber)}
+    .rec-badge.red{background:var(--red-bg);color:var(--red)}
+    .rec-info{flex:1;min-width:0}
+    .rec-village{font-size:13px;font-weight:600;color:var(--slate);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .rec-meta{font-size:11px;color:var(--muted);margin-top:1px}
+    .rec-flag{font-size:14px;flex-shrink:0}
+    .empty-state{text-align:center;padding:32px 20px;color:var(--muted)}
+    .empty-icon{font-size:34px;margin-bottom:9px}
+    .empty-text{font-size:13px;line-height:1.5}
+
+    /* bottom nav */
+    .bnav{display:flex;border-top:1px solid var(--border);background:#fff;flex-shrink:0}
+    .ntab{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 0 10px;cursor:pointer;border:none;background:none;font-family:var(--font);transition:background .15s}
+    .ntab:hover{background:var(--teal-f)}
+    .nicon{font-size:19px;line-height:1}
+    .nlbl{font-size:10px;font-weight:600;color:var(--muted);margin-top:2px;letter-spacing:.3px}
+    .ntab.active .nlbl{color:var(--teal)}
+
+    .spinner{width:17px;height:17px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--slate);color:#fff;padding:8px 16px;border-radius:20px;font-size:12px;font-weight:500;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:200;white-space:nowrap;max-width:88vw;text-align:center}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+    /* ── PRINT STYLES ── */
+    @media print{
+      body{background:#fff}
+      #app{box-shadow:none;max-width:100%;height:auto}
+      .screen{position:static;transform:none;opacity:1;pointer-events:auto}
+      .screen:not(#screen-result){display:none}
+      #screen-result{display:flex;flex-direction:column}
+      .topbar{background:var(--teal)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .r-hero{-webkit-print-color-adjust:exact;print-color-adjust:exact;border-radius:0}
+      .bnav,.tbtn,.btn-s,.btn-p,.print-btn,.off-banner{display:none!important}
+      .r-body{overflow:visible}
+      .r-body > *{break-inside:avoid}
+      .print-header{display:block!important}
+      body::after{content:'Generated by GiriSwasth · AI Maternal Health Triage';display:block;text-align:center;font-size:10px;color:#999;padding:16px;margin-top:12px}
+    }
+    .print-header{display:none}
+
+    @media(min-width:480px){
+      #app{border-radius:20px;margin-top:20px;height:calc(100dvh - 40px)}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .screen,.proba-bar,.contrib-bar{transition:none}
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div class="off-banner" id="off-banner">⚠️ Offline — predictions work locally, sync resumes when connected</div>
+
+  <!-- ── TRIAGE FORM ── -->
+  <div class="screen" id="screen-form">
+    <div class="topbar">
+      <div class="topbar-logo">🌿</div>
+      <div><div class="topbar-title">GiriSwasth</div><div class="topbar-sub">Maternal Health Triage · v5</div></div>
+      <div class="topbar-actions">
+        <button class="tbtn" onclick="loadDemo('high')">Demo ↗</button>
+      </div>
+    </div>
+    <div class="scroll">
+      <div class="fsec">
+        <div class="fsec-label">Patient & Context</div>
+        <div class="frow">
+          <div class="field"><label>Village</label><input type="text" id="village" placeholder="e.g. Raipur" autocomplete="off"/></div>
+          <div class="field"><label>ASHA ID</label><input type="text" id="asha_id" placeholder="ASHA-01" autocomplete="off"/></div>
+        </div>
+        <div class="field" id="f-age">
+          <label>Age <span>(10–80 years)</span></label>
+          <input type="number" id="age" placeholder="e.g. 28" min="10" max="80" inputmode="numeric"/>
+          <div class="err-msg">Enter age 10–80</div>
+        </div>
+      </div>
+      <div class="fsec">
+        <div class="fsec-label">Blood Pressure</div>
+        <div class="frow">
+          <div class="field" id="f-sbp">
+            <label>Systolic <span>(mmHg)</span></label>
+            <input type="number" id="systolic_bp" placeholder="e.g. 120" min="60" max="200" inputmode="numeric"/>
+            <div class="err-msg">60–200 mmHg</div>
+          </div>
+          <div class="field" id="f-dbp">
+            <label>Diastolic <span>(mmHg)</span></label>
+            <input type="number" id="diastolic_bp" placeholder="e.g. 80" min="40" max="140" inputmode="numeric"/>
+            <div class="err-msg">40–140 mmHg</div>
+          </div>
+        </div>
+      </div>
+      <div class="fsec">
+        <div class="fsec-label">Other Vitals</div>
+        <div class="field" id="f-bs">
+          <label>Blood Sugar <span>(mmol/L)</span></label>
+          <input type="number" id="bs" placeholder="e.g. 7.5" min="4" max="25" step="0.1" inputmode="decimal"/>
+          <div class="hint">Note fasting/random in observations if known</div>
+          <div class="err-msg">4.0–25.0 mmol/L</div>
+        </div>
+        <div class="frow">
+          <div class="field" id="f-temp">
+            <label>Body Temp <span>(°F)</span></label>
+            <input type="number" id="body_temp" placeholder="98.6" min="95" max="106" step="0.1" inputmode="decimal"/>
+            <div class="err-msg">95–106 °F</div>
+          </div>
+          <div class="field" id="f-hr">
+            <label>Heart Rate <span>(bpm)</span></label>
+            <input type="number" id="heart_rate" placeholder="76" min="40" max="120" inputmode="numeric"/>
+            <div class="err-msg">40–120 bpm</div>
+          </div>
+        </div>
+      </div>
+      <div class="fsec">
+        <div class="fsec-label">Observations</div>
+        <div class="field">
+          <label>Notes <span>(optional)</span></label>
+          <textarea id="notes" rows="2" placeholder="Symptoms, fasting status, gestational age..." style="resize:none;font-size:15px"></textarea>
+        </div>
+      </div>
+      <button class="btn-p" id="btn-submit" onclick="submitTriage()">
+        <span id="btn-text">Assess Risk</span>
+        <div class="spinner" id="spinner" style="display:none"></div>
+      </button>
+      <div style="height:18px"></div>
+    </div>
+    <div class="bnav">
+      <button class="ntab active" onclick="showScreen('form')"><span class="nicon">📋</span><span class="nlbl">TRIAGE</span></button>
+      <button class="ntab" onclick="showDashboard()"><span class="nicon">📊</span><span class="nlbl">DASHBOARD</span></button>
+    </div>
+  </div>
+
+  <!-- ── RESULT ── -->
+  <div class="screen hidden" id="screen-result">
+    <div class="topbar">
+      <div class="topbar-logo">🌿</div>
+      <div><div class="topbar-title">Risk Assessment</div><div class="topbar-sub" id="r-patient-lbl">Patient result</div></div>
+      <div class="topbar-actions">
+        <button class="tbtn" onclick="printResult()">🖨️</button>
+        <button class="tbtn" onclick="newTriage()">↩ New</button>
+      </div>
+    </div>
+    <div class="r-hero green" id="r-hero">
+      <div class="r-icon" id="r-icon">✅</div>
+      <div class="r-lbl">Risk Level</div>
+      <div class="r-level" id="r-level">LOW RISK</div>
+      <div class="r-conf" id="r-conf">99% confidence</div>
+    </div>
+    <div class="r-body" id="r-body">
+
+      <!-- NL explanation — the star -->
+      <div class="explain-hero" id="explain-hero">
+        <div class="explain-hero-label">🧠 Why this result</div>
+        <div class="explain-hero-text" id="explain-text">Loading explanation…</div>
+      </div>
+
+      <div class="action-card green" id="action-card">
+        <div class="sec-lbl">Recommended Action</div>
+        <div class="action-text" id="action-text"></div>
+      </div>
+
+      <div class="flags-sec">
+        <div class="sec-lbl">Clinical Flags</div>
+        <div id="flags-list"></div>
+      </div>
+
+      <div class="contrib-sec">
+        <div class="sec-lbl">Key Drivers (↑ raises risk · ↓ lowers risk)</div>
+        <div id="contrib-list"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="proba-sec">
+        <div class="sec-lbl">Model Confidence Breakdown</div>
+        <div class="proba-row"><div class="proba-name">Low risk</div><div class="proba-bw"><div class="proba-bar green" id="bar-low" style="width:0%"></div></div><div class="proba-pct" id="pct-low">0%</div></div>
+        <div class="proba-row"><div class="proba-name">Mid risk</div><div class="proba-bw"><div class="proba-bar amber" id="bar-mid" style="width:0%"></div></div><div class="proba-pct" id="pct-mid">0%</div></div>
+        <div class="proba-row"><div class="proba-name">High risk</div><div class="proba-bw"><div class="proba-bar red" id="bar-high" style="width:0%"></div></div><div class="proba-pct" id="pct-high">0%</div></div>
+      </div>
+
+      <button class="print-btn" onclick="printResult()">🖨️ Print / Save as PDF</button>
+      <button class="btn-s" onclick="newTriage()" style="margin-bottom:18px">← Assess Another Patient</button>
+    </div>
+  </div>
+
+  <!-- ── DASHBOARD ── -->
+  <div class="screen hidden" id="screen-dashboard">
+    <div class="topbar">
+      <div class="topbar-logo">🌿</div>
+      <div><div class="topbar-title">Dashboard</div><div class="topbar-sub">All triage records</div></div>
+      <div class="topbar-actions"><button class="tbtn" onclick="loadDashboard()">↻</button></div>
+    </div>
+    <div class="scroll">
+      <div class="stat-grid">
+        <div class="stat-card full"><div class="stat-num teal" id="s-total">—</div><div class="stat-desc">Total assessments</div></div>
+        <div class="stat-card"><div class="stat-num red"   id="s-high">—</div><div class="stat-desc">High risk</div></div>
+        <div class="stat-card"><div class="stat-num amber" id="s-mid">—</div><div class="stat-desc">Mid risk</div></div>
+        <div class="stat-card"><div class="stat-num green" id="s-low">—</div><div class="stat-desc">Low risk</div></div>
+        <div class="stat-card"><div class="stat-num red"   id="s-flagged">—</div><div class="stat-desc">Auto-flagged for referral</div></div>
+      </div>
+
+      <div class="chart-wrap" id="chart-wrap" style="display:none">
+        <div class="chart-title">Risk Distribution — Last 10 Assessments</div>
+        <canvas id="trend-chart"></canvas>
+      </div>
+
+      <div class="rec-lbl">Recent Assessments</div>
+      <div id="records-list">
+        <div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No assessments yet.<br/>Run a triage to see records.</div></div>
+      </div>
+      <div style="height:18px"></div>
+    </div>
+    <div class="bnav">
+      <button class="ntab" onclick="showScreen('form')"><span class="nicon">📋</span><span class="nlbl">TRIAGE</span></button>
+      <button class="ntab active" onclick="showDashboard()"><span class="nicon">📊</span><span class="nlbl">DASHBOARD</span></button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';
+let currentScreen = 'form';
+let _lastResult = null;
+
+// ── PWA service worker ────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/static/sw.js').catch(() => {});
+}
+
+// ── Offline ───────────────────────────────────────────────────
+const QUEUE_KEY = 'giriswasth_pending_queue';
+
+function getQueue() {
+  try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); }
+  catch(e) { return []; }
+}
+function saveQueue(q) { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); }
+
+function queueSubmission(payload) {
+  const q = getQueue();
+  q.push({ payload, queued_at: new Date().toISOString() });
+  saveQueue(q);
+  updateOnline();
+}
+
+async function flushQueue() {
+  const q = getQueue();
+  if (!q.length) return;
+  const remaining = [];
+  let synced = 0;
+  for (const item of q) {
+    try {
+      const res = await fetch(`${API}/api/triage`, {
+        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(item.payload)
+      });
+      if (!res.ok) throw new Error();
+      synced++;
+    } catch(e) { remaining.push(item); }
+  }
+  saveQueue(remaining);
+  updateOnline();
+  if (synced > 0) showToast(`Synced ${synced} queued assessment${synced>1?'s':''}`);
+}
+
+function updateOnline() {
+  const q = getQueue();
+  const banner = document.getElementById('off-banner');
+  if (!navigator.onLine) {
+    banner.textContent = q.length
+      ? `⚠️ Offline — ${q.length} assessment${q.length>1?'s':''} saved on device, will sync when connected`
+      : '⚠️ Offline — assessments will be saved on device until connection returns';
+    banner.classList.add('show');
+  } else {
+    banner.classList.remove('show');
+  }
+}
+window.addEventListener('online',  () => { updateOnline(); flushQueue(); });
+window.addEventListener('offline', updateOnline);
+updateOnline();
+flushQueue(); // in case there's a leftover queue from a previous offline session
+
+// ── Screen nav ────────────────────────────────────────────────
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('hidden','slide-left'));
+  if (name === 'form') {
+    document.getElementById('screen-result').classList.add('hidden');
+    document.getElementById('screen-dashboard').classList.add('hidden');
+  } else if (name === 'result') {
+    document.getElementById('screen-form').classList.add('slide-left');
+    document.getElementById('screen-dashboard').classList.add('hidden');
+  } else if (name === 'dashboard') {
+    document.getElementById('screen-form').classList.add('slide-left');
+    document.getElementById('screen-result').classList.add('hidden');
+  }
+  currentScreen = name;
+}
+function newTriage() { showScreen('form'); }
+async function showDashboard() { showScreen('dashboard'); await loadDashboard(); }
+
+// ── Demo loader ───────────────────────────────────────────────
+const DEMOS = {
+  high: {age:55,systolic_bp:155,diastolic_bp:95,bs:18.5,body_temp:102.5,heart_rate:88,village:'Raipur',asha_id:'ASHA-01',notes:'Headache, swelling noted'},
+  mid:  {age:35,systolic_bp:130,diastolic_bp:84,bs:10.5,body_temp:100.8,heart_rate:82,village:'Nandpur',asha_id:'ASHA-02',notes:''},
+  low:  {age:24,systolic_bp:110,diastolic_bp:70,bs:6.8, body_temp:98.4, heart_rate:72,village:'Deoli',asha_id:'ASHA-03',notes:''},
+};
+function loadDemo(type) {
+  const d = DEMOS[type];
+  if (!d) return;
+  Object.entries(d).forEach(([k,v]) => {
+    const el = document.getElementById(k);
+    if (el) el.value = v;
+  });
+  showToast('Demo patient loaded — tap Assess Risk');
+}
+
+// ── Validation ────────────────────────────────────────────────
+function validateForm() {
+  let ok = true;
+  const fields = [
+    {id:'age',wrap:'f-age',min:10,max:80},
+    {id:'systolic_bp',wrap:'f-sbp',min:60,max:200},
+    {id:'diastolic_bp',wrap:'f-dbp',min:40,max:140},
+    {id:'bs',wrap:'f-bs',min:4,max:25},
+    {id:'body_temp',wrap:'f-temp',min:95,max:106},
+    {id:'heart_rate',wrap:'f-hr',min:40,max:120},
+  ];
+  document.querySelectorAll('.field').forEach(f => f.classList.remove('has-error'));
+  for (const f of fields) {
+    const val = parseFloat(document.getElementById(f.id).value);
+    const wrap = document.getElementById(f.wrap);
+    if (!document.getElementById(f.id).value || isNaN(val) || val < f.min || val > f.max) {
+      if (wrap) wrap.classList.add('has-error'); ok = false;
+    }
+  }
+  const sbp = parseFloat(document.getElementById('systolic_bp').value);
+  const dbp = parseFloat(document.getElementById('diastolic_bp').value);
+  if (!isNaN(sbp) && !isNaN(dbp) && sbp <= dbp) {
+    document.getElementById('f-sbp').classList.add('has-error');
+    document.getElementById('f-dbp').classList.add('has-error');
+    showToast('Systolic BP must be higher than diastolic BP'); ok = false;
+  }
+  return ok;
+}
+
+// ── Submit ────────────────────────────────────────────────────
+async function submitTriage() {
+  if (!validateForm()) return;
+  const btn = document.getElementById('btn-submit');
+  const txt = document.getElementById('btn-text');
+  const spin = document.getElementById('spinner');
+  btn.disabled = true; txt.style.display = 'none'; spin.style.display = 'block';
+
+  const payload = {
+    age:          parseFloat(document.getElementById('age').value),
+    systolic_bp:  parseFloat(document.getElementById('systolic_bp').value),
+    diastolic_bp: parseFloat(document.getElementById('diastolic_bp').value),
+    bs:           parseFloat(document.getElementById('bs').value),
+    body_temp:    parseFloat(document.getElementById('body_temp').value),
+    heart_rate:   parseFloat(document.getElementById('heart_rate').value),
+    village:      document.getElementById('village').value.trim(),
+    asha_id:      document.getElementById('asha_id').value.trim(),
+    notes:        document.getElementById('notes').value.trim(),
+  };
+
+  try {
+    let res;
+    try {
+      res = await fetch(`${API}/api/triage`, {
+        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
+      });
+    } catch (networkErr) {
+      // genuine connectivity failure — queue locally, don't lose the assessment
+      queueSubmission(payload);
+      showToast('Offline — saved on device, will sync automatically when connected');
+      newTriage();
+      return;
+    }
+    if (!res.ok) { const e = await res.json(); throw new Error(e.detail || 'Server error'); }
+    const data = await res.json();
+    _lastResult = {data, payload};
+    renderResult(data, payload);
+    showScreen('result');
+  } catch(e) {
+    showToast('Error: ' + e.message);
+  } finally {
+    btn.disabled = false; txt.style.display = 'inline'; spin.style.display = 'none';
+  }
+}
+
+// ── Render result ─────────────────────────────────────────────
+function renderResult(data, payload) {
+  const c = data.color;
+  const icons = {green:'✅',amber:'⚠️',red:'🚨'};
+  document.getElementById('r-hero').className = `r-hero ${c}`;
+  document.getElementById('r-icon').textContent = icons[c];
+  document.getElementById('r-level').textContent = data.risk_level.toUpperCase();
+  document.getElementById('r-conf').textContent = `${Math.round(data.confidence*100)}% confidence`;
+
+  const lbl = payload.village
+    ? `${payload.village}${payload.asha_id ? ' · '+payload.asha_id : ''}`
+    : `Record #${data.id}`;
+  document.getElementById('r-patient-lbl').textContent = lbl;
+
+  // NL explanation
+  document.getElementById('explain-text').textContent =
+    data.explanation || 'See clinical flags below for details.';
+
+  // Action card
+  const ac = document.getElementById('action-card');
+  ac.className = `action-card ${c}`;
+  document.getElementById('action-text').textContent = data.action;
+
+  // Flags
+  const fl = document.getElementById('flags-list');
+  fl.innerHTML = '';
+  (data.flags || []).forEach(f => {
+    const isOk = f.toLowerCase().includes('normal');
+    const dc = isOk ? 'green' : c;
+    const item = document.createElement('div');
+    item.className = 'flag-item';
+    item.innerHTML = `<div class="flag-dot ${dc}"></div><div class="flag-text">${f}</div>`;
+    fl.appendChild(item);
+  });
+
+  // Contributions
+  renderContribs(data.contributions || [], c);
+
+  // Proba bars
+  const p = data.probabilities || {};
+  setTimeout(() => {
+    setBar('low',  p['low risk']  || 0);
+    setBar('mid',  p['mid risk']  || 0);
+    setBar('high', p['high risk'] || 0);
+  }, 120);
+}
+
+function renderContribs(contribs, color) {
+  const list = document.getElementById('contrib-list');
+  list.innerHTML = '';
+  contribs.slice(0,5).forEach(c => {
+    const pct = Math.round(c.contribution * 100);
+    const row = document.createElement('div');
+    row.className = 'contrib-row';
+    row.innerHTML = `
+      <div class="contrib-name">${c.label}</div>
+      <div class="contrib-bw"><div class="contrib-bar ${c.direction} ${c.direction==='up'?color:''}" style="width:0%" data-w="${pct}%"></div></div>
+      <div class="contrib-dir">${c.direction==='up'?'↑':'↓'}</div>`;
+    list.appendChild(row);
+  });
+  setTimeout(() => {
+    list.querySelectorAll('.contrib-bar').forEach(b => { b.style.width = b.dataset.w; });
+  }, 150);
+}
+
+function setBar(k, v) {
+  const pct = Math.round(v*100);
+  document.getElementById(`bar-${k}`).style.width = pct+'%';
+  document.getElementById(`pct-${k}`).textContent = pct+'%';
+}
+
+// ── Print / PDF ───────────────────────────────────────────────
+function printResult() {
+  window.print();
+}
+
+// ── Dashboard ─────────────────────────────────────────────────
+async function loadDashboard() {
+  try {
+    const res  = await fetch(`${API}/api/dashboard`);
+    const data = await res.json();
+    document.getElementById('s-total').textContent   = data.total;
+    document.getElementById('s-high').textContent    = data.high_risk;
+    document.getElementById('s-mid').textContent     = data.mid_risk;
+    document.getElementById('s-low').textContent     = data.low_risk;
+    document.getElementById('s-flagged').textContent = data.flagged;
+
+    const list = document.getElementById('records-list');
+    if (!data.recent?.length) {
+      list.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No assessments yet.<br/>Run a triage to see records.</div></div>`;
+      document.getElementById('chart-wrap').style.display = 'none';
+      return;
+    }
+
+    // Trend mini-chart
+    drawTrendChart(data.recent);
+    document.getElementById('chart-wrap').style.display = 'block';
+
+    list.innerHTML = '';
+    data.recent.forEach(r => {
+      const cmap = {'low risk':'green','mid risk':'amber','high risk':'red'};
+      const c = cmap[r.risk_level] || 'green';
+      const village = r.village || 'Unknown';
+      const parts = (r.created_at||'').split(' ');
+      const row = document.createElement('div');
+      row.className = 'rec-row';
+      row.innerHTML = `
+        <div class="rec-badge ${c}">${r.risk_level.replace(' risk','')}</div>
+        <div class="rec-info">
+          <div class="rec-village">${village}${r.asha_id?' · '+r.asha_id:''}</div>
+          <div class="rec-meta">Age ${r.age} · BP ${r.systolic_bp}/${r.diastolic_bp} · ${parts[0]||''} ${(parts[1]||'').slice(0,5)}</div>
+        </div>
+        <div class="rec-flag">${r.flagged?'🚩':''}</div>`;
+      list.appendChild(row);
+    });
+  } catch(e) { showToast('Could not load dashboard'); }
+}
+
+function drawTrendChart(records) {
+  const canvas = document.getElementById('trend-chart');
+  const ctx    = canvas.getContext('2d');
+  const dpr    = window.devicePixelRatio || 1;
+  const W = canvas.offsetWidth || 300;
+  const H = 80;
+  canvas.width  = W * dpr;
+  canvas.height = H * dpr;
+  ctx.scale(dpr, dpr);
+
+  const rev   = [...records].reverse();  // oldest first
+  const n     = rev.length;
+  const barW  = (W - 16) / n - 4;
+  const colors = {'low risk':'#27AE60','mid risk':'#E67E22','high risk':'#C0392B'};
+
+  ctx.clearRect(0, 0, W, H);
+  rev.forEach((r, i) => {
+    const x    = 8 + i * ((W-16)/n);
+    const col  = colors[r.risk_level] || '#27AE60';
+    const barH = r.risk_level === 'high risk' ? 56 : r.risk_level === 'mid risk' ? 38 : 22;
+    ctx.fillStyle = col;
+    ctx.globalAlpha = 0.85;
+    const rx = 3;
+    const y  = H - barH - 4;
+    ctx.beginPath();
+    ctx.moveTo(x+rx, y);
+    ctx.lineTo(x+barW-rx, y);
+    ctx.quadraticCurveTo(x+barW, y, x+barW, y+rx);
+    ctx.lineTo(x+barW, y+barH);
+    ctx.lineTo(x, y+barH);
+    ctx.lineTo(x, y+rx);
+    ctx.quadraticCurveTo(x, y, x+rx, y);
+    ctx.closePath();
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+
+  // Legend
+  const items = [['#27AE60','Low'],['#E67E22','Mid'],['#C0392B','High']];
+  ctx.font = '9px Noto Sans, system-ui';
+  let lx = 8;
+  items.forEach(([col, lbl]) => {
+    ctx.fillStyle = col;
+    ctx.fillRect(lx, 2, 8, 8);
+    ctx.fillStyle = '#6B7E8F';
+    ctx.fillText(lbl, lx+10, 10);
+    lx += 36;
+  });
+}
+
+// ── Toast ─────────────────────────────────────────────────────
+let _tt;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(_tt);
+  _tt = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && currentScreen === 'form') submitTriage();
+});
+</script>
+</body>
+</html>
